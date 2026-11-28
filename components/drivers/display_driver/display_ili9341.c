@@ -71,6 +71,10 @@ esp_err_t display_init(void)
     if(err != ESP_OK) return err;
 
     err = esp_lcd_panel_init(s_panel);
+
+    err = esp_lcd_panel_mirror(s_panel, true, false);
+    if (err != ESP_OK) return err;
+    
     if(err != ESP_OK) return err;
     return esp_lcd_panel_disp_on_off(s_panel, true);
 }
