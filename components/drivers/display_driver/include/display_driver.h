@@ -9,3 +9,4 @@ esp_err_t display_init(void);
 esp_err_t display_fill_rect(int x, int y, int w, int h, uint16_t color);
 int       display_width(void);
 int       display_height(void);
+esp_err_t display_set_power(bool on);

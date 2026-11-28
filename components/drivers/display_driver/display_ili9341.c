@@ -71,7 +71,8 @@ esp_err_t display_init(void)
     if(err != ESP_OK) return err;
 
     err = esp_lcd_panel_init(s_panel);
-
+    if (err != ESP_OK) return err;
+    
     err = esp_lcd_panel_mirror(s_panel, true, false);
     if (err != ESP_OK) return err;
     
@@ -120,5 +121,11 @@ esp_err_t display_fill_rect(int x, int y, int w, int h, uint16_t color)
     return ESP_OK;
 }
 
+esp_err_t display_set_power(bool on)
+{
+    if(!on)
+        display_fill_rect(0, 0, display_width(), display_height(), 0x0000);
+    return esp_lcd_panel_disp_on_off(s_panel, on);
+}
 int display_width(void) { return LCD_H_RES; }
 int display_height(void) { return LCD_V_RES; }

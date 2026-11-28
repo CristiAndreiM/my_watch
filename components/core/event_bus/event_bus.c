@@ -82,6 +82,8 @@ const char* event_name(app_event_type_t type)
         return "EVT_BUTTON_LONG";
     case EVT_TIME_TICK:
         return "EVT_TIME_TICK";
+    case EVT_STATE_CHANGED:
+        return "EVT_STATE_CHANGED";
     case EVT_COUNT:
         return "EVT_COUNT";
     default:

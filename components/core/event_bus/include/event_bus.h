@@ -9,6 +9,7 @@ typedef enum
     EVT_BUTTON_SHORT,
     EVT_BUTTON_LONG,
     EVT_TIME_TICK,
+    EVT_STATE_CHANGED,
     EVT_COUNT
 } app_event_type_t;
 
