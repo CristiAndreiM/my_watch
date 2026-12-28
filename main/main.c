@@ -15,7 +15,6 @@
 #include "esp_log.h"
 
 static const char* TAG = "main";
-static QueueHandle_t s_ui_queue = NULL;
 
 static void ui_task(void* arg)
 {
@@ -56,16 +55,16 @@ static void ui_task(void* arg)
                             break;
                         case PWR_ACTIVE:
                             display_set_power(true);
-                            watch_face_set_color(0x07E0);
-                            watch_face_redraw();
+                            watch_face_set_color(WATCH_COLOR_GREEN);
+                            watch_face_invalidate();
                             if(time_service_get_local(&now) == ESP_OK)
                             {
                                 watch_face_update(&now);
                             }
                             break;
                         case PWR_IDLE:
-                            watch_face_set_color(0x03E0);
-                            watch_face_redraw();
+                            watch_face_set_color(WATCH_COLOR_DARK_GREEN);
+                            watch_face_invalidate();
                             if(time_service_get_local(&now) == ESP_OK)
                             {
                                 watch_face_update(&now);
@@ -74,6 +73,7 @@ static void ui_task(void* arg)
                         default:
                             break;
                     }
+                    break;
                 default:
                     break;
 
@@ -91,7 +91,7 @@ void app_main(void)
 
     xTaskCreate(ui_task, "ui_task", 4096, ui_q, 4, NULL);
 
-    ESP_ERROR_CHECK(power_manager_init());
+
     ESP_ERROR_CHECK(i2c_bus_init(PIN_I2C_SDA, PIN_I2C_SCL));
     i2c_bus_scan();
 
@@ -102,6 +102,7 @@ void app_main(void)
     ESP_ERROR_CHECK(display_init());
     ESP_ERROR_CHECK(time_service_init());
     ESP_ERROR_CHECK(button_driver_init(PIN_BUTTON));
+    ESP_ERROR_CHECK(power_manager_init());
     
     event_bus_post(EVT_BOOT_DONE, 0);
 }

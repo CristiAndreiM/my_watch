@@ -1,10 +1,5 @@
 #include "watch_face.h"
 #include "display_driver.h"
-#include "power_manager.h"
-
-#define COLOR_BLACK 0x0000
-#define COLOR_GREEN 0x07E0
-#define COLOR_DARK_GREEN 0x03E0
 
 #define MAIN_SIZE   6
 #define MAIN_Y      90
@@ -29,7 +24,7 @@ static int s_last_day   = -1;
 static int s_last_month = -1;
 static int s_last_year  = -1;
 
-static uint16_t s_fg_color = COLOR_GREEN;
+static uint16_t s_fg_color = WATCH_COLOR_GREEN;
 
 void watch_face_set_color(uint16_t color)
 {
@@ -55,7 +50,7 @@ static void draw_digit(int x, int y, int size, int digit)
 
     for(int i = 0; i < 7; i++)
     {
-        uint16_t color = ((mask >> i) & 1) ? s_fg_color : COLOR_BLACK;
+        uint16_t color = ((mask >> i) & 1) ? s_fg_color : WATCH_COLOR_BLACK;
         display_fill_rect(bars[i][0], bars[i][1], bars[i][2], bars[i][3], color);
     }
 }
@@ -69,7 +64,7 @@ static void draw_separators(void)
     display_fill_rect(122, 239, SEC_SIZE, SEC_SIZE, s_fg_color); 
 }
 
-void watch_face_redraw(void)
+void watch_face_invalidate(void)
 {
     s_last_hour  = -1;
     s_last_min   = -1;
@@ -82,8 +77,8 @@ void watch_face_redraw(void)
 
 void watch_face_init(void)
 {
-    display_fill_rect(0, 0, display_width(), display_height(), COLOR_BLACK);
-    watch_face_redraw();
+    display_fill_rect(0, 0, display_width(), display_height(), WATCH_COLOR_BLACK);
+    watch_face_invalidate();
 }
 void watch_face_update(const struct tm* t)
 {

@@ -84,3 +84,13 @@ esp_err_t time_service_set_local(const struct tm *in)
     settimeofday(&tv, NULL);
     return ESP_OK;
 }
+
+esp_err_t time_service_stop_tick(void)
+{
+    return esp_timer_stop(s_tick_timer);
+}
+
+esp_err_t time_service_start_tick(void)
+{
+    return esp_timer_start_periodic(s_tick_timer, 1000000ULL);
+}
