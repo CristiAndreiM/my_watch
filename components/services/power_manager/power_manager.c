@@ -84,13 +84,17 @@ static void power_task(void* arg)
                 else if (s_state == PWR_IDLE && s_idle_seconds >= SLEEP_TIMEOUT_S)
                     {
                         set_state(PWR_SLEEP);
-
+                        
                         vTaskDelay(pdMS_TO_TICKS(100));
                         ESP_LOGI(TAG, "Entering light sleep...");
-                        vTaskDelay(pdMS_TO_TICKS(20));
+                        ESP_ERROR_CHECK(gpio_wakeup_enable(GPIO_NUM_0, GPIO_INTR_LOW_LEVEL));
+                        ESP_ERROR_CHECK(esp_sleep_enable_gpio_wakeup());
 
                         esp_light_sleep_start();
 
+                        ESP_ERROR_CHECK(gpio_wakeup_disable(GPIO_NUM_0));
+                        ESP_ERROR_CHECK(gpio_set_intr_type(GPIO_NUM_0, GPIO_INTR_ANYEDGE));
+                        
                         esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
                         ESP_LOGI(TAG, "Woke up from light sleep (cause: %s [%d])", wakeup_cause_name(cause), (int) cause);
                         s_idle_seconds = 0;
@@ -122,9 +126,6 @@ esp_err_t power_manager_init(void)
         ESP_LOGE(TAG, "Error creating power_task: %d", (int)res);
         return ESP_ERR_NO_MEM;
     }
-
-    ESP_ERROR_CHECK(gpio_wakeup_enable(GPIO_NUM_0, GPIO_INTR_LOW_LEVEL));
-    ESP_ERROR_CHECK(esp_sleep_enable_gpio_wakeup());
 
     return ESP_OK;
 }
